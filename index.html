@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expecto Riddikulus 💀👻</title>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background: radial-gradient(ellipse at 40% 10%, #2d0a4e 0%, #0f0a1e 45%, #050508 100%);
+      font-family: 'Fredoka One', cursive;
+      color: #f5e6c8;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @keyframes wobble    { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+    @keyframes pop       { 0%{transform:scale(0.5);opacity:1} 100%{transform:scale(1.6) translateY(-70px);opacity:0} }
+    @keyframes pulse     { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    @keyframes floatIn   { 0%{transform:translateY(40px) scale(0.7);opacity:0} 100%{transform:translateY(0) scale(1);opacity:1} }
+    @keyframes glowGold  { 0%,100%{box-shadow:0 0 20px rgba(251,191,36,0.4)} 50%{box-shadow:0 0 48px rgba(251,191,36,1)} }
+    @keyframes glowBlue  { 0%,100%{box-shadow:0 0 20px rgba(147,197,253,0.4)} 50%{box-shadow:0 0 48px rgba(147,197,253,1)} }
+    @keyframes sparkleGlow { 0%,100%{opacity:0.1} 50%{opacity:0.7} }
+    @keyframes heartLose { 0%{transform:scale(1.6);opacity:1} 100%{transform:scale(0.2);opacity:0} }
+    @keyframes shakeBody { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-14px)} 40%{transform:translateX(14px)} 60%{transform:translateX(-9px)} 80%{transform:translateX(9px)} }
+    @keyframes timerWarn { 0%,100%{color:#f87171} 50%{color:#fca5a5} }
+    @keyframes newRecord { 0%{opacity:0;transform:scale(0.4) rotate(-12deg)} 40%{opacity:1;transform:scale(1.15) rotate(3deg)} 70%{transform:scale(0.97) rotate(-1deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+    @keyframes float     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    /* Floating magic particles */
+    #sparks { position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .spark { position:absolute; border-radius:50%; }
+
+    .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:10; animation:floatIn 0.5s ease-out; padding:20px; }
+    .screen.hidden { display:none; }
+
+    #menu-emoji { font-size:64px; animation:float 3s ease-in-out infinite; }
+    #menu-title {
+      font-size:clamp(36px,7vw,70px);
+      color:#fbbf24;
+      text-shadow:0 0 40px rgba(251,191,36,0.8), 0 0 80px rgba(251,191,36,0.3), 3px 3px 0 #78350f;
+      letter-spacing:3px; text-align:center; line-height:1.1;
+      font-family:'Fredoka One', cursive;
+    }
+    #menu-desc  { color:#c4b5fd; font-size:clamp(13px,2.5vw,17px); text-align:center; max-width:500px; line-height:1.85; }
+    .dem-c  { color:#a78bfa; }
+    .man-c  { color:#c084fc; }
+    .danger-c { color:#f87171; }
+    #menu-hs  { color:#78716c; font-size:15px; text-align:center; }
+    #menu-hs span { color:#fbbf24; }
+    #start-btn {
+      padding:18px 56px; border-radius:50px; border:none;
+      background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fde68a;
+      font-size:clamp(20px,4vw,26px); font-family:'Fredoka One',cursive; cursor:pointer;
+      box-shadow:0 8px 32px rgba(124,58,237,0.6); animation:glowBlue 2s ease-in-out infinite; letter-spacing:2px;
+    }
+
+    #go-emoji { font-size:76px; }
+    #go-title { font-size:clamp(28px,6vw,58px); color:#f87171; text-shadow:0 0 20px rgba(248,113,113,0.6),3px 3px 0 #7f1d1d; text-align:center; }
+    #go-card  { background:rgba(124,58,237,0.12); border-radius:24px; padding:24px 48px; border:2px solid rgba(251,191,36,0.25); text-align:center; min-width:260px; }
+    #go-time  { color:#fbbf24; font-size:52px; line-height:1; }
+    #go-time-label  { color:#78716c; font-size:14px; margin-top:4px; }
+    #go-new-record  { color:#fbbf24; font-size:20px; margin-top:10px; animation:newRecord 0.6s ease-out forwards; display:none; }
+    #go-best        { color:#57534e; font-size:14px; margin-top:8px; }
+    #go-buttons { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+    #retry-btn  { padding:16px 40px; border-radius:50px; border:none; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fde68a; font-size:18px; font-family:'Fredoka One',cursive; cursor:pointer; }
+    #gomenu-btn { padding:16px 40px; border-radius:50px; border:2px solid rgba(251,191,36,0.3); background:transparent; color:#f5e6c8; font-size:18px; font-family:'Fredoka One',cursive; cursor:pointer; }
+
+    #hud {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 20px; background:rgba(5,5,15,0.7);
+      backdrop-filter:blur(12px); border-bottom:1px solid rgba(251,191,36,0.15);
+    }
+    #hud.hidden { display:none; }
+    #hud-timer { font-size:clamp(22px,4vw,30px); color:#fbbf24; min-width:80px; }
+    #hud-timer.warning { animation:timerWarn 0.5s ease-in-out infinite; }
+    #hud-lives { font-size:clamp(18px,3.5vw,26px); letter-spacing:2px; }
+    #hud-hs    { color:#44403c; font-size:13px; text-align:right; }
+    #hud-hs span { color:#a78bfa; }
+
+    #bottom-bar {
+      position:fixed; bottom:0; left:0; right:0; z-index:100;
+      padding:12px 20px 16px; background:rgba(5,5,15,0.8); backdrop-filter:blur(16px);
+      border-top:1px solid rgba(251,191,36,0.15);
+      display:flex; flex-direction:column; gap:8px; align-items:center;
+    }
+    #bottom-bar.hidden { display:none; }
+    #bottom-hint { color:#44403c; font-size:12px; letter-spacing:0.5px; text-transform:uppercase; }
+    #bottom-hint.selected { color:#fbbf24; }
+    #bottom-btns { display:flex; gap:14px; }
+
+    #patronus-btn {
+      padding:15px 30px; border-radius:50px; border:3px solid #93c5fd;
+      background:rgba(147,197,253,0.1); color:#bfdbfe;
+      font-size:clamp(16px,3vw,22px); font-family:'Fredoka One',cursive; cursor:pointer;
+      animation:glowBlue 1.4s ease-in-out infinite;
+      transition:background 0.15s, transform 0.1s;
+    }
+    #patronus-btn.lit { background:rgba(147,197,253,0.35); transform:scale(1.07); }
+
+    #riddikulus-btn {
+      padding:15px 30px; border-radius:50px; border:3px solid #c084fc;
+      background:rgba(192,132,252,0.1); color:#e9d5ff;
+      font-size:clamp(16px,3vw,22px); font-family:'Fredoka One',cursive; cursor:pointer;
+      animation:glowGold 1.4s ease-in-out infinite;
+      transition:background 0.15s, transform 0.1s;
+    }
+    #riddikulus-btn.lit { background:rgba(192,132,252,0.35); transform:scale(1.07); }
+
+    #game-area { position:fixed; inset:0; z-index:50; pointer-events:none; }
+    .char {
+      position:absolute; width:80px; height:92px;
+      display:flex; flex-direction:column; align-items:center; gap:4px;
+      cursor:pointer; pointer-events:all;
+    }
+    .char.wobbling { animation:wobble 0.3s ease-in-out infinite; }
+    .char-box {
+      width:72px; height:72px; border-radius:16px;
+      background:rgba(124,58,237,0.12); border:3px solid rgba(251,191,36,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:36px; backdrop-filter:blur(4px);
+      transition:border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s;
+      box-shadow:0 4px 16px rgba(0,0,0,0.5);
+    }
+    .char:hover .char-box { transform:scale(1.1); }
+    .char.selected .char-box { border-color:#fbbf24; background:rgba(251,191,36,0.18); box-shadow:0 0 24px rgba(251,191,36,0.7); }
+    .char.critical .char-box { border-color:#f87171; box-shadow:0 0 18px rgba(239,68,68,0.7); }
+    .char.wrong    .char-box { background:rgba(239,68,68,0.28); border-color:#f87171; }
+    .sadness-bar  { width:64px; height:8px; border-radius:4px; background:rgba(255,255,255,0.1); overflow:hidden; }
+    .sadness-fill { height:100%; border-radius:4px; }
+
+    .feed-effect {
+      position:fixed; pointer-events:none; z-index:200;
+      font-size:17px; white-space:nowrap; text-shadow:0 2px 10px rgba(0,0,0,0.8);
+      animation:pop 0.8s ease-out forwards; font-family:'Fredoka One',cursive;
+    }
+    .life-pop {
+      position:fixed; pointer-events:none; z-index:300;
+      font-size:40px; animation:heartLose 0.6s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+<div id="sparks"></div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <div id="menu-emoji">💀👻</div>
+  <h1 id="menu-title">Expecto Riddikulus</h1>
+  <p id="menu-desc">
+    <span class="dem-c">💀 Dementors</span> need 🦌 Patronus &nbsp;·&nbsp; <span class="man-c">👻 Boggarts</span> need 🤣 Riddikulus<br>
+    Tap a creature, then cast the right spell — fast!<br>
+    <span class="danger-c">Wrong spell or 100% despair = lose a ⚡</span><br>
+    You have <strong>5 lightning bolts</strong>. Survive as long as you can!
+  </p>
+  <div id="menu-hs">🏆 Best time: <span id="menu-hs-val">--</span></div>
+  <button id="start-btn">🪄 CAST OFF!</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover" class="screen hidden">
+  <div id="go-emoji">💀</div>
+  <h2 id="go-title">YOU HAVE BEEN<br>DEFEATED</h2>
+  <div id="go-card">
+    <div id="go-time">0s</div>
+    <div id="go-time-label">TIME SURVIVED</div>
+    <div id="go-new-record">🏆 NEW HIGH SCORE!</div>
+    <div id="go-best"></div>
+  </div>
+  <div id="go-buttons">
+    <button id="retry-btn">🔄 Try Again</button>
+    <button id="gomenu-btn">🏠 Menu</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-timer">0s</div>
+  <div id="hud-lives">⚡⚡⚡⚡⚡</div>
+  <div id="hud-hs">Best: <span id="hud-hs-val">--</span></div>
+</div>
+
+<div id="game-area"></div>
+
+<!-- BOTTOM BAR -->
+<div id="bottom-bar" class="hidden">
+  <div id="bottom-hint">👆 TAP A CREATURE FIRST</div>
+  <div id="bottom-btns">
+    <button id="patronus-btn">🦌 PATRONUS</button>
+    <button id="riddikulus-btn">🤣 RIDDIKULUS</button>
+  </div>
+</div>
+
+<script>
+  const CFG = { speed: 2.2, spawnRate: 1800, maxChars: 6, sadnessRate: 0.13 };
+
+  // Magic sparks instead of stars
+  for (let i = 0; i < 35; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = i % 4 === 0 ? 4 : i % 3 === 0 ? 3 : 2;
+    const colors = ['#fbbf24','#a78bfa','#93c5fd','#86efac','#ffffff'];
+    const col = colors[i % colors.length];
+    s.style.cssText = `left:${(i*41)%100}%;top:${(i*57)%85}%;width:${size}px;height:${size}px;background:${col};animation:sparkleGlow ${1.5+i%4}s ease-in-out infinite;animation-delay:${i*0.25}s`;
+    document.getElementById('sparks').appendChild(s);
+  }
+
+  let chars = [], idCounter = 0;
+  let lives = 5, elapsed = 0;
+  let selectedId = null;
+  let animId = null, lastTime = null, spawnTimer = 0;
+  let gameRunning = false;
+  let highScore = parseInt(localStorage.getItem('ef2_hs') || '0');
+
+  const gameArea    = document.getElementById('game-area');
+  const hud         = document.getElementById('hud');
+  const hudTimer    = document.getElementById('hud-timer');
+  const hudLives    = document.getElementById('hud-lives');
+  const bottomBar   = document.getElementById('bottom-bar');
+  const bottomHint  = document.getElementById('bottom-hint');
+  const patronusBtn = document.getElementById('patronus-btn');
+  const riddikulusBtn = document.getElementById('riddikulus-btn');
+
+  function showScreen(name) {
+    document.getElementById('menu').classList.toggle('hidden', name !== 'menu');
+    document.getElementById('gameover').classList.toggle('hidden', name !== 'gameover');
+    hud.classList.toggle('hidden', name !== 'game');
+    bottomBar.classList.toggle('hidden', name !== 'game');
+    gameArea.style.display = name === 'game' ? '' : 'none';
+  }
+
+  function updateHSDisplay() {
+    const v = highScore > 0 ? highScore + 's' : '--';
+    document.getElementById('menu-hs-val').textContent = v;
+    document.getElementById('hud-hs-val').textContent = v;
+  }
+  updateHSDisplay();
+
+  function getEmoji(c) {
+    if (c.type === 'dementor') return c.sadness > 60 ? '🌑' : '💀';
+    return c.sadness > 60 ? '😱' : '👻';
+  }
+
+  function makeChar() {
+    const type = Math.random() < 0.5 ? 'dementor' : 'boggart';
+    const angle = Math.random() * Math.PI * 2;
+    const spd = CFG.speed * (0.75 + Math.random() * 0.5);
+    return {
+      id: ++idCounter, type,
+      x: 80 + Math.random() * (window.innerWidth - 200),
+      y: 80 + Math.random() * (window.innerHeight - 300),
+      vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd,
+      sadness: 0, wrongAnim: false, el: null,
+    };
+  }
+
+  function createCharEl(c) {
+    const div = document.createElement('div');
+    div.className = 'char';
+    div.dataset.id = c.id;
+    div.innerHTML = `<div class="char-box">${getEmoji(c)}</div><div class="sadness-bar"><div class="sadness-fill"></div></div>`;
+    div.addEventListener('click', () => onCharClick(c.id));
+    gameArea.appendChild(div);
+    return div;
+  }
+
+  function updateCharEl(c) {
+    if (!c.el) return;
+    c.el.style.left = (c.x - 40) + 'px';
+    c.el.style.top  = (c.y - 40) + 'px';
+    c.el.querySelector('.char-box').textContent = getEmoji(c);
+    c.el.classList.toggle('selected', c.id === selectedId);
+    c.el.classList.toggle('critical', c.sadness > 70);
+    c.el.classList.toggle('wobbling', c.sadness > 70);
+    c.el.classList.toggle('wrong',    c.wrongAnim);
+    const fill = c.el.querySelector('.sadness-fill');
+    fill.style.width = c.sadness + '%';
+    const col = c.sadness < 50 ? '#86efac' : c.sadness < 75 ? '#fbbf24' : '#f87171';
+    fill.style.background = col;
+    fill.style.boxShadow = c.sadness > 70 ? `0 0 6px ${col}` : 'none';
+  }
+
+  function onCharClick(id) {
+    if (!gameRunning) return;
+    selectedId = selectedId === id ? null : id;
+    updateBottomBar();
+    chars.forEach(c => updateCharEl(c));
+  }
+
+  function updateBottomBar() {
+    const sel = !!selectedId;
+    bottomHint.textContent = sel ? '👇 CAST THE RIGHT SPELL!' : '👆 TAP A CREATURE FIRST';
+    bottomHint.classList.toggle('selected', sel);
+    patronusBtn.classList.toggle('lit', sel);
+    riddikulusBtn.classList.toggle('lit', sel);
+  }
+
+  function feedChar(spell) {
+    if (!selectedId || !gameRunning) return;
+    const c = chars.find(x => x.id === selectedId);
+    if (!c) { selectedId = null; updateBottomBar(); return; }
+    const correct = (c.type === 'dementor' && spell === 'patronus') || (c.type === 'boggart' && spell === 'riddikulus');
+    if (correct) {
+      showFeedEffect('✨ EXPECTO!', c.x, c.y, '#93c5fd');
+      c.el && c.el.remove();
+      chars = chars.filter(x => x.id !== c.id);
+    } else {
+      showFeedEffect('❌ WRONG SPELL!', c.x, c.y, '#f87171');
+      c.sadness = Math.min(100, c.sadness + 30);
+      c.wrongAnim = true;
+      setTimeout(() => { c.wrongAnim = false; updateCharEl(c); }, 500);
+      loseLife(c.x, c.y);
+    }
+    selectedId = null;
+    updateBottomBar();
+  }
+
+  function loseLife(x, y) {
+    if (!gameRunning) return;
+    lives = Math.max(0, lives - 1);
+    renderLives();
+    if (x !== undefined) {
+      const h = document.createElement('div');
+      h.className = 'life-pop';
+      h.style.left = (x - 20) + 'px';
+      h.style.top  = (y - 20) + 'px';
+      h.textContent = '💔';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 700);
+    }
+    document.body.style.animation = 'none';
+    void document.body.offsetWidth;
+    document.body.style.animation = 'shakeBody 0.5s ease';
+    setTimeout(() => { document.body.style.animation = ''; }, 500);
+    if (lives <= 0) endGame();
+  }
+
+  function renderLives() {
+    hudLives.textContent = '⚡'.repeat(lives) + '🖤'.repeat(5 - lives);
+  }
+
+  function showFeedEffect(text, x, y, color) {
+    const el = document.createElement('div');
+    el.className = 'feed-effect';
+    el.style.cssText = `left:${x - 60}px;top:${y - 60}px;color:${color}`;
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  function gameLoop(ts) {
+    if (!gameRunning) return;
+    if (!lastTime) lastTime = ts;
+    const dt = Math.min(ts - lastTime, 50);
+    lastTime = ts;
+    elapsed += dt;
+    spawnTimer += dt;
+
+    if (spawnTimer > CFG.spawnRate && chars.length < CFG.maxChars) {
+      spawnTimer = 0;
+      const c = makeChar();
+      c.el = createCharEl(c);
+      chars.push(c);
+    }
+
+    const ramp = 1 + (elapsed / 1000) * 0.012;
+    const W = window.innerWidth, H = window.innerHeight - 130;
+    const toRemove = [];
+
+    chars.forEach(c => {
+      c.x += c.vx * ramp * (dt / 16);
+      c.y += c.vy * ramp * (dt / 16);
+      if (c.x < 40)   { c.x = 40;   c.vx =  Math.abs(c.vx); }
+      if (c.x > W-80) { c.x = W-80; c.vx = -Math.abs(c.vx); }
+      if (c.y < 40)   { c.y = 40;   c.vy =  Math.abs(c.vy); }
+      if (c.y > H-80) { c.y = H-80; c.vy = -Math.abs(c.vy); }
+      c.sadness = Math.min(100, c.sadness + CFG.sadnessRate * ramp * (dt / 16));
+      if (c.sadness >= 100) toRemove.push(c);
+      else updateCharEl(c);
+    });
+
+    toRemove.forEach(c => {
+      if (!gameRunning) return;
+      showFeedEffect('👁️ ESCAPED!', c.x, c.y, '#f87171');
+      c.el && c.el.remove();
+      chars = chars.filter(x => x.id !== c.id);
+      if (c.id === selectedId) { selectedId = null; updateBottomBar(); }
+      loseLife(c.x, c.y);
+    });
+
+    hudTimer.textContent = Math.floor(elapsed / 1000) + 's';
+    hudTimer.classList.toggle('warning', lives <= 2);
+    if (gameRunning) animId = requestAnimationFrame(gameLoop);
+  }
+
+  function startGame() {
+    cancelAnimationFrame(animId);
+    gameArea.innerHTML = '';
+    chars = []; idCounter = 0;
+    lives = 5; elapsed = 0; spawnTimer = 0; lastTime = null;
+    selectedId = null; gameRunning = true;
+    renderLives(); updateBottomBar(); updateHSDisplay();
+    showScreen('game');
+    animId = requestAnimationFrame(gameLoop);
+  }
+
+  function endGame() {
+    gameRunning = false;
+    cancelAnimationFrame(animId);
+    const secs = Math.floor(elapsed / 1000);
+    const isNew = secs > highScore;
+    if (isNew) { highScore = secs; localStorage.setItem('ef2_hs', secs); }
+    document.getElementById('go-time').textContent = secs + 's';
+    document.getElementById('go-new-record').style.display = isNew ? 'block' : 'none';
+    document.getElementById('go-best').textContent = `Best: ${highScore}s`;
+    showScreen('gameover');
+    updateHSDisplay();
+  }
+
+  document.getElementById('start-btn').addEventListener('click', startGame);
+  document.getElementById('retry-btn').addEventListener('click', startGame);
+  document.getElementById('gomenu-btn').addEventListener('click', () => {
+    gameRunning = false; cancelAnimationFrame(animId);
+    showScreen('menu'); updateHSDisplay();
+  });
+  patronusBtn.addEventListener('click', () => feedChar('patronus'));
+  riddikulusBtn.addEventListener('click', () => feedChar('riddikulus'));
+
+  showScreen('menu');
+</script>
+</body>
+</html>
