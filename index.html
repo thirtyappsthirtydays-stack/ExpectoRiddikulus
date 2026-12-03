@@ -180,6 +180,17 @@
     .toggle svg { flex:none; }
     .toggle.off { background:transparent; color:var(--muted); border-color:var(--muted); box-shadow:none; }
     .hud-right { display:flex; align-items:center; gap:10px; }
+    .hud-left { display:flex; align-items:center; gap:10px; }
+    #hud-hs { min-width:0 !important; }
+    #pause { position:fixed; inset:0; z-index:180; background:rgba(29,29,29,0.45); display:flex; align-items:center; justify-content:center; padding:24px; }
+    #pause.hidden { display:none; }
+    .pause-card { width:min(100%, 340px); background:#fffaf0; border:2.5px solid #1d1d1d; border-radius:18px; box-shadow:6px 6px 0 #1d1d1d; padding:22px 20px 20px; text-align:center; animation:floatIn 0.25s ease-out; }
+    #pause-title { font-family:var(--font-display); font-weight:800; font-size:28px; color:#1d1d1d; line-height:1.1; }
+    #pause-sub { color:var(--muted); font-size:16px; margin-top:6px; }
+    .pause-btns { display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+    #resume-btn { padding:13px 20px; border-radius:14px; border:2.5px solid #1d1d1d; background:#e76f51; color:#fffaf0; font-size:20px; box-shadow:4px 4px 0 #1d1d1d; }
+    #quit-btn { padding:12px 20px; border-radius:14px; border:2.5px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; font-size:18px; box-shadow:3px 3px 0 #1d1d1d; }
+    #resume-btn:active, #quit-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #1d1d1d; }
     .hud-sound { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; border:2px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; box-shadow:2px 2px 0 #1d1d1d; padding:0; }
     .hud-sound svg { width:20px; height:20px; }
     .hud-sound.off { color:var(--muted); border-color:var(--muted); box-shadow:none; background:transparent; }
@@ -256,7 +267,10 @@
 
 <!-- HUD -->
 <div id="hud" class="hidden">
-  <div id="hud-timer">0s</div>
+  <div class="hud-left">
+    <button id="hud-exit" class="hud-sound" aria-label="Exit game"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="hud-timer">0s</div>
+  </div>
   <div id="hud-lives">❤️❤️❤️❤️❤️</div>
   <div class="hud-right">
     <div id="hud-hs">Best <span id="hud-hs-val">--</span></div>
@@ -266,6 +280,16 @@
 
 <div id="game-area"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="pause" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+  <div class="pause-card">
+    <div id="pause-title">Leave this round?</div>
+    <div id="pause-sub">Your time won't count.</div>
+    <div class="pause-btns">
+      <button id="resume-btn">Keep playing</button>
+      <button id="quit-btn">Quit to menu</button>
+    </div>
+  </div>
+</div>
 
 <!-- TUTORIAL -->
 <div id="coach" class="hidden" role="status" aria-live="polite">
@@ -1195,6 +1219,47 @@
     }
   }
   document.getElementById('share-btn').addEventListener('click', shareScore);
+
+  // ── PAUSE / EXIT ──────────────────────────────────────────────
+  let paused = false;
+  const pauseEl = document.getElementById('pause');
+  function pauseGame(title, sub) {
+    if (!gameRunning || paused) return;
+    paused = true;
+    cancelAnimationFrame(animId);
+    document.getElementById('pause-title').textContent = title;
+    document.getElementById('pause-sub').textContent = sub;
+    pauseEl.classList.remove('hidden');
+  }
+  function resumeGame() {
+    if (!paused) return;
+    paused = false;
+    pauseEl.classList.add('hidden');
+    lastTime = null;
+    animId = requestAnimationFrame(gameLoop);
+  }
+  function quitToMenu() {
+    paused = false;
+    pauseEl.classList.add('hidden');
+    gameRunning = false;
+    cancelAnimationFrame(animId);
+    endTutorialUI(); mode = 'game';
+    hudTimer.classList.remove('practice');
+    gameArea.innerHTML = ''; chars = []; selected.clear(); spawnQueue = [];
+    showScreen('menu'); updateHSDisplay();
+  }
+  document.getElementById('hud-exit').addEventListener('click', () => {
+    sfx('click');
+    if (mode === 'tutorial') pauseGame('Leave practice?', 'You can replay it anytime from How to play.');
+    else pauseGame('Leave this round?', "Your time won't count.");
+  });
+  document.getElementById('resume-btn').addEventListener('click', () => { sfx('click'); resumeGame(); });
+  document.getElementById('quit-btn').addEventListener('click', () => { sfx('click'); quitToMenu(); });
+  // Pause automatically if the player switches apps mid-round
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && gameRunning && currentScreen === 'game') pauseGame('Paused', "Tap Keep playing when you're ready.");
+  });
+
 
   function endGame() {
     gameRunning = false;
