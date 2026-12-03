@@ -1100,9 +1100,8 @@
 
   // ── SHARE YOUR SCORE ──────────────────────────────────────────
   let lastResult = null, lastShareBlob = null;
-  function gameUrl() {
-    return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-  }
+  const GAME_URL = 'https://milkandmoney.vercel.app';
+  function gameUrl() { return GAME_URL; }
   function shareText(r) {
     return r.isNew
       ? `New high score! I survived ${r.secs}s in Milk & Money 🍼💰 Can you beat me?`
@@ -1157,7 +1156,7 @@
     // call to action
     shadowText('Can you beat me?', W / 2, 1150, F(800, 84), '#264653', 5);
     const url = gameUrl();
-    if (url) { g.font = F(600, 38); g.fillStyle = '#6b5f52'; g.textAlign = 'center'; g.fillText(url.replace(/^https?:\/\//, ''), W / 2, 1230); }
+    if (url) { g.font = F(800, 50); g.fillStyle = '#e76f51'; g.textAlign = 'center'; g.fillText(url.replace(/^https?:\/\//, ''), W / 2, 1230); }
     return await new Promise(res => cv.toBlob(b => res(b), 'image/png'));
   }
   function toast(msg) {
