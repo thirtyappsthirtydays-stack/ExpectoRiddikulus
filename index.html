@@ -224,11 +224,18 @@
       background:#fffaf0; border:2.5px solid #1d1d1d; border-radius:16px; box-shadow:5px 5px 0 #1d1d1d; padding:12px 16px 14px; }
     #coach.hidden, #finger.hidden, #tap-ring.hidden { display:none; }
     #coach.nudge { animation:shakeBody 0.4s ease; }
-    #coach-label { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+    #coach-label { display:flex; align-items:center; gap:10px; min-height:16px; margin-bottom:6px; }
+    #coach-label .steps { display:flex; gap:5px; flex:1; max-width:210px; }
+    #coach-label .steps i { flex:1; height:8px; border-radius:4px; background:#efe4d0; border:1.5px solid #1d1d1d; }
+    #coach-label .steps i.done { background:#2a9d8f; }
+    #coach-label .steps i.now { background:#e76f51; }
+    #coach-label .st-txt { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:600; white-space:nowrap; }
     #coach-text { font-family:var(--font-display); font-weight:800; font-size:19px; line-height:1.3; color:#1d1d1d; margin-top:2px; }
     #coach-text.pop { animation:floatIn 0.3s ease-out; }
     #coach-skip { position:absolute; top:calc(100% + 10px); right:0; display:flex; align-items:center; gap:3px; padding:5px 11px; border-radius:10px; border:2px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; font-family:var(--font-display); font-weight:700; font-size:14px; box-shadow:2px 2px 0 #1d1d1d; }
-    #coach-skip:active { transform:translate(2px,2px); box-shadow:none; }
+    #coach-skip:active, #coach-back:active { transform:translate(2px,2px); box-shadow:none; }
+    #coach-back { position:absolute; top:calc(100% + 10px); left:0; padding:5px 11px; border-radius:10px; border:2px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; font-family:var(--font-display); font-weight:700; font-size:14px; box-shadow:2px 2px 0 #1d1d1d; }
+    #coach-back.hidden { display:none; }
     .tut-ask { display:flex; flex-direction:column; gap:12px; margin-top:18px; }
     .tut-ask button { width:100%; padding:14px 18px; border-radius:var(--play-radius); border:2.5px solid #1d1d1d; font-family:var(--font-display); font-weight:800; font-size:19px; }
     .tut-ask .ta-show { background:var(--play-bg); color:var(--play-text); box-shadow:var(--play-shadow); }
@@ -501,6 +508,7 @@
 <!-- TUTORIAL -->
 <div id="coach" class="hidden" role="status" aria-live="polite">
   <div id="coach-label">How to play</div>
+  <button id="coach-back" class="hidden">‹ Back</button>
   <button id="coach-skip">Skip tutorial ›</button>
   <div id="coach-text"></div>
   <button id="coach-go" class="play-like">Start game</button>
@@ -1541,11 +1549,41 @@
   };
   const coach = document.getElementById('coach');
   const coachText = document.getElementById('coach-text');
+  const coachLabel = document.getElementById('coach-label');
+  const coachBack = document.getElementById('coach-back');
   const finger = document.getElementById('finger');
   const tapRing = document.getElementById('tap-ring');
   let tut = null;
 
+  function tutLater(fn, ms) {
+    const g = tut ? tut.gen : -1;
+    setTimeout(() => { if (tut && tut.gen === g) fn(); }, ms);
+  }
+  // Back: replay the previous lesson from the start
+  function tutBack() {
+    if (!tut) return;
+    const n = tut.step === 6 ? 7 : (TUT_STEP[tut.step] || 1);
+    if (n <= 1) return;
+    tut.gen++;
+    chars.forEach(c => c.el && c.el.remove()); chars = [];
+    leavers.forEach(c => c.el && c.el.remove()); leavers = [];
+    clearPowerups(); selected.clear(); updateBottomBar();
+    document.body.classList.remove('napping');
+    document.querySelectorAll('.rush-banner').forEach(e => e.remove()); bannerFreeAt = 0;
+    tut.target = null; tut.targets = []; tut.point = null; tut.pu = null; tut.humans = [];
+    lives = 5; renderLives();
+    const LESSONS = { 1: tutStep1, 2: tutStep3, 3: tutStepMulti, 4: tutGolden, 5: tutPower, 6: tutNap };
+    LESSONS[n - 1]();
+  }
+  const TUT_STEP = { 1: 1, 2: 1, 3: 2, 4: 2, multi: 3, golden: 4, power: 5, nap: 6, napfeed: 6 };
   function coachSay(text, final) {
+    const n = tut ? TUT_STEP[tut.step] : 0;
+    coachBack.classList.toggle('hidden', !final && n <= 1);
+    // step tracker: done steps teal, current coral, the rest empty
+    let bars = '';
+    for (let i = 1; i <= 6; i++) bars += `<i class="${final || i < n ? 'done' : i === n ? 'now' : ''}"></i>`;
+    coachLabel.innerHTML = `<span class="steps" role="img" aria-label="${final ? 'All steps done' : `Step ${n} of 6`}">${bars}</span>` +
+      `<span class="st-txt">${final ? 'All done!' : n === 1 ? 'About 40 sec' : ''}</span>`;
     coachText.innerHTML = text;
     coachText.classList.remove('pop'); void coachText.offsetWidth; coachText.classList.add('pop');
     coach.classList.toggle('final', !!final);
@@ -1586,7 +1624,7 @@
     showScreen('game');
     bottomHint.style.visibility = 'hidden';
     coach.classList.remove('hidden');
-    tut = { step: 0, target: null, point: null };
+    tut = { step: 0, target: null, point: null, gen: 0 };
     tutStep1();
     animId = requestAnimationFrame(gameLoop);
   }
@@ -1594,13 +1632,14 @@
   // 1 + 2: baby needs milk
   function tutStep1() {
     tut.step = 1;
-    tut.target = tutSpawn('baby', 1, 0.5, 15);
+    tut.target = tutSpawn('baby', 1, 0.5, 20);
+    tut.target.fillRate = 30 / 6000; tut.target.noFail = true;
     coachSay('This robot is out of battery. <u>Tap the robot</u> to pick it.');
     tut.point = () => charPoint(tut.target);
   }
   function tutStep2() {
     tut.step = 2;
-    coachSay('Robots need charging. Now <u>tap Charge</u>.');
+    coachSay('Robots need charging. <u>Tap Charge</u> before the bar above it fills up!');
     tut.point = () => btnPoint(milkBtn);
   }
   // 3 + 4: grown-up needs money
@@ -1650,8 +1689,8 @@
     setTimeout(() => { sfx('combo'); showBanner('Combo x2!', 'combo', window.innerWidth / 2, tut && tut.targets[0] ? tut.targets[0].y - 110 : 300); }, 120);
     selected.clear(); updateBottomBar();
     tut.targets = []; tut.point = null;
-    coachSay('Two at once! But careful: anyone who gets the <u>wrong</u> item costs a ❤️');
-    setTimeout(() => tut && tutStep5(), 2400);
+    coachSay('Two at once! That\'s a combo.');
+    tutLater(tutGolden, 2400);
   }
   // Golden bot: worth +5 and a heart back
   function tutGolden() {
@@ -1676,31 +1715,36 @@
     tut.humans = [tutSpawn('adult', 1, 0.22, 30), tutSpawn('adult', -1, 0.8, 30)];
     const H = window.innerHeight, bottomTop = bottomBar.getBoundingClientRect().top || (H - 130);
     tut.pu = null;
-    setTimeout(() => { if (tut && tut.step === 'power') tut.pu = spawnPowerup('payday', window.innerWidth * 0.5, Math.max(300, bottomTop - 120)); }, 1300);
+    tutLater(() => { if (tut.step === 'power') tut.pu = spawnPowerup('payday', window.innerWidth * 0.5, Math.max(300, bottomTop - 120)); }, 1300);
     coachSay('Power-ups float in now and then. <u>Tap Coffee run</u> to give every human coffee at once!');
     tut.point = () => (tut.pu && !tut.pu.used ? { x: tut.pu.x + 30, y: tut.pu.y + 24 } : null);
   }
   function tutPowerDone() {
     tut.point = null; tut.pu = null; tut.humans = [];
     coachSay('Everyone at once! A Coffee run serves every human on screen.');
-    setTimeout(() => tut && tutNap(), 2200);
+    tutLater(tutNap, 2200);
   }
   // Power nap: meters are filling, a nap freezes them so you can catch up
   function tutNap() {
     tut.step = 'nap';
-    const bots = [tutSpawn('baby', 1, 0.25, 45), tutSpawn('baby', -1, 0.75, 55)];
-    bots.forEach(c => { c.fillRate = 45 / 6000; c.noFail = true; });
+    const bots = [tutSpawn('baby', 1, 0.25, 35), tutSpawn('baby', -1, 0.75, 45)];
+    bots.forEach((c, i) => {
+      c.fillRate = 55 / 6000; c.noFail = true; c.roam = true;
+      c.vx = (i ? -1 : 1) * CFG.speed * 2.3; c.vy = (i ? 1 : -1) * 1.6;
+      c.el.style.setProperty('--dur', '0.26s');
+    });
     tut.targets = bots;
     const bottomTop = bottomBar.getBoundingClientRect().top || (window.innerHeight - 130);
     tut.pu = null;
-    setTimeout(() => { if (tut && tut.step === 'nap') tut.pu = spawnPowerup('nap', window.innerWidth * 0.5, Math.max(300, bottomTop - 120)); }, 1300);
-    coachSay('Meters filling up too fast? <u>Tap Power nap</u> to freeze them all!');
+    tutLater(() => { if (tut.step === 'nap') tut.pu = spawnPowerup('nap', window.innerWidth * 0.5, Math.max(300, bottomTop - 120)); }, 1300);
+    coachSay('Busy robots, and their bars fill fast! <u>Tap Power nap</u> to slow everyone down.');
     tut.point = () => (tut.pu && !tut.pu.used ? { x: tut.pu.x + 30, y: tut.pu.y + 24 } : null);
   }
   function tutNapDone() {
     tut.step = 'napfeed'; tut.pu = null;
     document.body.classList.add('napping');
-    coachSay('Zzz… everyone naps and the meters stop. Now <u>charge both robots</u>!');
+    tut.targets.forEach(c => c.el && c.el.style.setProperty('--dur', '1.8s'));
+    coachSay('Zzz… everyone slows right down and the bars stop. Now <u>charge both robots</u>!');
     tut.point = () => {
       const next = tut.targets.find(c => !selected.has(c.id));
       return next ? charPoint(next) : btnPoint(milkBtn);
@@ -1723,7 +1767,7 @@
     tut.point = null;
     document.body.classList.remove('napping');
     coachSay('Nice! A Power nap buys you time to catch up.');
-    setTimeout(() => tut && tutReady(), 2200);
+    tutLater(tutReady, 2200);
   }
   function tutReady() {
     tut.step = 6;
@@ -1731,7 +1775,7 @@
     lives = 5; renderLives();
     coachSay('You\'re ready! Recharge enough teammates to clear each level. You have 5 ❤️' +
       '<ul class="tut-know"><li><b>Twin bots</b> count double</li><li><b>Golden bots</b>: +5 and a ❤️</li>' +
-      '<li><b>Power nap</b> pauses every meter</li><li><b>Coffee run</b> serves every human</li>' +
+      '<li><b>Power nap</b> slows everyone and pauses the bars</li><li><b>Coffee run</b> serves every human</li>' +
       '<li><b>Monday 9am</b> sends a rush of people</li><li>Lose no ❤️ for <b>3 stars</b></li></ul>', true);
   }
 
@@ -1796,10 +1840,10 @@
     celebrateFed(c, item, 1);
     selected.clear(); updateBottomBar();
     tut.target = null; tut.point = null;
-    if (tut.step === 2) { coachSay('Beep boop! Robots always need <u>charging</u>.'); setTimeout(() => tut && tutStep3(), 1300); }
-    else if (tut.step === 4) { coachSay('Ahh! Humans always need <u>coffee</u>.'); setTimeout(() => tut && tutStepMulti(), 1300); }
-    else if (tut.step === 5) { coachSay('Saved! If a meter fills up, or you give the wrong item, you lose a ❤️'); setTimeout(() => tut && tutGolden(), 2600); }
-    else if (tut.step === 'golden') { coachSay('+5! Golden bots count as five, and give back a ❤️ if you\'ve lost one.'); setTimeout(() => tut && tutPower(), 2400); }
+    if (tut.step === 2) { coachSay('Beep boop! If a bar fills up, or someone gets the wrong item, you lose a ❤️'); tutLater(tutStep3, 2200); }
+    else if (tut.step === 4) { coachSay('Ahh! Humans always need <u>coffee</u>.'); tutLater(tutStepMulti, 1300); }
+    else if (tut.step === 5) { coachSay('Saved! If a meter fills up, or you give the wrong item, you lose a ❤️'); tutLater(tutGolden, 2600); }
+    else if (tut.step === 'golden') { coachSay('+5! Golden bots count as five, and give back a ❤️ if you\'ve lost one.'); tutLater(tutPower, 2400); }
   }
 
   function tutFail(c) {
@@ -1814,13 +1858,25 @@
     h.className = 'heart-pop'; h.style.left = (c.x - 20) + 'px'; h.style.top = (top) + 'px'; h.textContent = '💔';
     document.body.appendChild(h); setTimeout(() => h.remove(), 700);
     coachSay('Too slow! When a meter fills up, you lose a ❤️. A wrong item costs one too.');
-    setTimeout(() => tut && tutGolden(), 3200);
+    tutLater(tutGolden, 3200);
   }
 
   function tutTick(dt) {
     if (!tut) return;
+    const W = window.innerWidth, napNow = document.body.classList.contains('napping');
     chars.forEach(c => {
-      if (!c.stopped) {
+      if (c.roam) {
+        const k = napNow ? 0.18 : 1, half = szOf(c).w / 2, [ya, y1] = yRange(c.type);
+        const y0 = Math.min(y1 - 40, Math.max(ya, coach.getBoundingClientRect().bottom + 72 + szOf(c).h));   // stay clear of the coach bubble
+        c.x += c.vx * k * (dt / 16); c.y += c.vy * k * (dt / 16);
+        if (!c.entered) { if (c.x > half && c.x < W - half) { c.entered = true; c.stopped = true; } }
+        else {
+          if (c.x < half) { c.x = half; c.vx = Math.abs(c.vx); }
+          if (c.x > W - half) { c.x = W - half; c.vx = -Math.abs(c.vx); }
+        }
+        if (c.y < y0) { c.y = y0; c.vy = Math.abs(c.vy); }
+        if (c.y > y1) { c.y = y1; c.vy = -Math.abs(c.vy); }
+      } else if (!c.stopped) {
         c.x += c.vx * (dt / 16);
         if ((c.vx > 0 && c.x >= c.targetX) || (c.vx < 0 && c.x <= c.targetX)) {
           c.x = c.targetX; c.stopped = true; c.el.classList.add('idle');
@@ -2342,7 +2398,7 @@
   // First round ever: let people choose the practice round or jump straight in
   function askTutorial() {
     openSheet(`<div class="sheet-title">First time playing?</div>` +
-      `<div class="sheet-sub">A quick practice round shows you how it works. It takes about 30 seconds.</div>` +
+      `<div class="sheet-sub">A quick practice round shows you how it works. It takes about 40 seconds.</div>` +
       `<div class="tut-ask"><button class="ta-show" data-tut="show">Show me how</button>` +
       `<button class="ta-skip" data-tut="skip">Skip, I know how to play</button></div>`);
   }
@@ -2406,6 +2462,7 @@
   });
   document.getElementById('how-btn').addEventListener('click', startTutorial);
   document.getElementById('coach-skip').addEventListener('click', () => { store.set('hl_tut_done', '1'); track('tutorial_skip', { where: 'coach' }); startGame(); });
+  document.getElementById('coach-back').addEventListener('click', () => { sfx('click'); tutBack(); });
   document.getElementById('coach-go').addEventListener('click', () => { store.set('hl_tut_done', '1'); startGame(); });
   document.getElementById('retry-btn').addEventListener('click', () => {
     if (playMode === 'level') { currentLevel = lastLevelWon ? currentLevel + 1 : currentLevel; }
