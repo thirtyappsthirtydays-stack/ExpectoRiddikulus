@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Human in the Loop</title>
   <meta name="theme-color" content="#f6ead6" />
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -61,7 +61,7 @@
     #stars { position:fixed; inset:0; pointer-events:none; z-index:0; display:var(--stars); }
     .star  { position:absolute; border-radius:50%; background:white; }
 
-    .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:10; animation:floatIn 0.4s ease-out; padding:24px; }
+    .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; z-index:10; animation:floatIn 0.4s ease-out; padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
     .screen.hidden { display:none; }
 
     #menu-art { display:flex; gap:6px; align-items:flex-end; animation:bob 3s ease-in-out infinite; }
@@ -94,14 +94,14 @@
     #retry-btn { padding:15px 36px; font-size:18px; }
     #share-btn { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 26px; border-radius:14px; border:2.5px solid #1d1d1d; background:#264653; color:#fffaf0; font-size:18px; box-shadow:4px 4px 0 #1d1d1d; }
     #share-btn:active { transform:translate(3px,3px); box-shadow:1px 1px 0 #1d1d1d; }
-    #toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px); z-index:200; opacity:0; pointer-events:none; background:#1d1d1d; color:#fffaf0; padding:10px 18px; border-radius:12px; font-family:var(--font-display); font-weight:600; font-size:16px; white-space:nowrap; transition:opacity 0.2s, transform 0.2s; }
+    #toast { position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px); z-index:200; opacity:0; pointer-events:none; background:#1d1d1d; color:#fffaf0; padding:10px 18px; border-radius:12px; font-family:var(--font-display); font-weight:600; font-size:16px; white-space:nowrap; transition:opacity 0.2s, transform 0.2s; }
     #toast.show { opacity:1; transform:translate(-50%, 0); }
     #gomenu-btn { padding:15px 32px; border-radius:var(--play-radius); border:var(--alt-border); background:var(--alt-bg); color:var(--alt-text); font-size:18px; }
 
     #hud {
       position:fixed; top:0; left:0; right:0; z-index:100;
       display:flex; justify-content:space-between; align-items:center;
-      padding:12px 20px; background:var(--hud-bg); border-bottom:var(--hud-border);
+      padding:calc(12px + env(safe-area-inset-top)) 20px 12px; background:var(--hud-bg); border-bottom:var(--hud-border);
       backdrop-filter:blur(10px);
     }
     #hud.hidden { display:none; }
@@ -114,7 +114,7 @@
 
     #bottom-bar {
       position:fixed; bottom:0; left:0; right:0; z-index:100;
-      padding:12px 16px 18px; background:var(--bottom-bg); border-top:var(--hud-border);
+      padding:12px 16px calc(18px + env(safe-area-inset-bottom)); background:var(--bottom-bg); border-top:var(--hud-border);
       backdrop-filter:blur(14px);
       display:flex; flex-direction:column; gap:10px; align-items:center;
     }
@@ -179,7 +179,7 @@
       25%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)} 80%{opacity:1} 100%{transform:translate(-50%,-70%) scale(1) rotate(-2deg);opacity:0} }
 
     /* ── Tutorial ── */
-    #audio-toggles { position:absolute; top:14px; right:14px; display:flex; gap:8px; }
+    #audio-toggles { position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; display:flex; gap:8px; }
     .toggle { display:flex; align-items:center; gap:6px; padding:6px 12px 6px 10px; border-radius:12px; border:2px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; font-size:14px; box-shadow:2px 2px 0 #1d1d1d; }
     .toggle svg { flex:none; }
     .toggle.off { background:transparent; color:var(--muted); border-color:var(--muted); box-shadow:none; }
@@ -220,7 +220,7 @@
     .hud-sound:active { transform:translate(2px,2px); box-shadow:none; }
     #how-btn { padding:9px 22px; border-radius:14px; border:2.5px solid #1d1d1d; background:#fffaf0; color:#1d1d1d; font-size:16px; box-shadow:3px 3px 0 #1d1d1d; }
     #how-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #1d1d1d; }
-    #coach { position:fixed; left:50%; top:88px; transform:translateX(-50%); width:min(92vw,380px); z-index:150;
+    #coach { position:fixed; left:50%; top:calc(88px + env(safe-area-inset-top)); transform:translateX(-50%); width:min(92vw,380px); z-index:150;
       background:#fffaf0; border:2.5px solid #1d1d1d; border-radius:16px; box-shadow:5px 5px 0 #1d1d1d; padding:12px 16px 14px; }
     #coach.hidden, #finger.hidden, #tap-ring.hidden { display:none; }
     #coach.nudge { animation:shakeBody 0.4s ease; }
@@ -365,14 +365,14 @@
     #go-rank .stars { color:#f4b400; letter-spacing:2px; text-shadow:1px 1px 0 #1d1d1d; margin-left:6px; }
     #go-rank .stars i { font-style:normal; color:#d9cdb8; text-shadow:none; }
     @media (max-height: 760px) {
-      #menu.screen { justify-content:flex-start; padding-top:60px; padding-bottom:20px; gap:9px; overflow-y:auto; }
+      #menu.screen { justify-content:flex-start; padding-top:calc(60px + env(safe-area-inset-top)); padding-bottom:20px; gap:9px; overflow-y:auto; }
       #menu-art { zoom:0.72; }
       #menu-title { font-size:37px; }
       #menu-desc { font-size:15.5px; line-height:1.5; }
       #start-btn { padding:11px 60px; }
       #challenge-banner { font-size:15px; padding:7px 12px; }
       #daily-btn { padding:7px 26px; font-size:17px; }
-      #gameover.screen { justify-content:flex-start; padding-top:30px; overflow-y:auto; gap:9px; }
+      #gameover.screen { justify-content:flex-start; padding-top:calc(30px + env(safe-area-inset-top)); overflow-y:auto; gap:9px; }
       #go-art img { width:60px; height:60px; }
     }
     @media (max-height: 640px) { #menu-desc .tagline + br, #menu-desc .tagline { display:none; } }
@@ -395,6 +395,13 @@
     #go-art .spr { width:110px; height:auto; }
     #hud-hs { white-space:nowrap; }
     @media (max-width:430px) { .hs-lbl { display:none; } }
+    .native-only { display:none !important; }
+    html.native .native-only { display:inline-flex !important; }
+    html.native, html.native body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    .remind-ask { display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+    .remind-ask button { width:100%; padding:14px 18px; border-radius:var(--play-radius); border:2.5px solid #1d1d1d; font-family:var(--font-display); font-weight:800; font-size:19px; }
+    .remind-ask .ra-yes { background:var(--play-bg); color:var(--play-text); box-shadow:var(--play-shadow); }
+    .remind-ask .ra-no { background:var(--alt-bg); color:var(--alt-text); box-shadow:3px 3px 0 #1d1d1d; }
     .heart-pop { position:fixed; pointer-events:none; z-index:300; font-size:36px; animation:heartLose 0.6s ease-out forwards; }
   </style>
 </head>
@@ -407,6 +414,7 @@
   <div id="audio-toggles">
     <button id="music-btn" class="toggle" aria-pressed="true">Music on</button>
     <button id="sound-btn" class="toggle" aria-pressed="true">Sound on</button>
+    <button id="remind-btn" class="toggle native-only" aria-pressed="false" aria-label="Daily reminder off">🔕</button>
   </div>
   <div id="menu-art">
     <div class="menu-sprite" id="menu-baby"></div><img data-art="milk" alt="Charge"><img data-art="money" alt="Coffee"><div class="menu-sprite" id="menu-adult"></div>
@@ -428,6 +436,7 @@
   <div id="menu-row">
     <button id="missions-btn">Missions <span class="badge" id="missions-badge">0/3</span></button>
     <button id="wardrobe-btn">Wardrobe<span class="badge new hidden" id="wardrobe-badge">New</span></button>
+    <button id="gc-btn" class="native-only">Rankings</button>
     <button id="how-btn">How to play</button>
   </div>
 </div>
@@ -565,6 +574,68 @@
     return h >>> 0;
   }
   let randC = Math.random, randE = Math.random;   // characters / events (seeded in the daily challenge)
+  // ── NATIVE APP (iOS, via Capacitor). Everything here does nothing on the website. ──
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const NP = (name) => (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+  if (NATIVE) document.documentElement.classList.add('native');
+  const quiet = (pr) => { try { pr && pr.catch && pr.catch(() => {}); } catch (e) {} };
+  // Game Center: leaderboards + achievements (IDs must match App Store Connect)
+  const GC = {
+    ready: false, queue: [],
+    LB: { endless: 'hitl.endless_best', daily: 'hitl.daily_challenge', stars: 'hitl.total_stars' },
+    ACH: { level1: 'hitl.first_shift', level5: 'hitl.level_5', level10: 'hitl.level_10', level13: 'hitl.top_speed', level20: 'hitl.level_20',
+           perfect: 'hitl.perfect_shift', golden: 'hitl.golden_touch', streak3: 'hitl.streak_3', chief: 'hitl.chief_of_staff' },
+    init() {
+      const P = NP('GameCenter'); if (!P) return;
+      P.signIn().then(r => { GC.ready = !!(r && r.authenticated); if (GC.ready) GC.flush(); }).catch(() => {});
+    },
+    send(job) {
+      const P = NP('GameCenter'); if (!P) return;
+      if (!GC.ready) { GC.queue.push(job); return; }
+      if (job.lb) quiet(P.submitScore({ leaderboardId: GC.LB[job.lb], score: Math.max(0, Math.round(job.v)) }));
+      else quiet(P.unlockAchievement({ achievementId: GC.ACH[job.ach] }));
+    },
+    score(lb, v) { if (v > 0) GC.send({ lb, v }); },
+    unlock(ach) {
+      const k = 'hl_gc_' + ach; if (LS.get(k)) return;   // report each achievement once
+      LS.set(k, '1'); GC.send({ ach });
+    },
+    flush() {
+      const q = GC.queue; GC.queue = []; q.forEach(GC.send);
+      // keep the boards in sync with what this phone already has
+      const hs = parseInt(LS.get('hl_hs') || '0', 10); if (hs) GC.send({ lb: 'endless', v: hs });
+      try { const st = Object.values(JSON.parse(LS.get('hl_lv_stars') || '{}')).reduce((a, b) => a + b, 0); if (st) GC.send({ lb: 'stars', v: st }); } catch (e) {}
+    },
+    show() {
+      const P = NP('GameCenter'); if (!P) return;
+      if (!GC.ready) { quiet(P.signIn()); toast('Sign in to Game Center in Settings to see rankings'); return; }
+      quiet(P.showLeaderboard({}));
+    },
+  };
+  // Daily reminder: one local notification a day when the new challenge is ready
+  const REMIND = {
+    ID: 7001,
+    on() { return LS.get('hl_remind') === '1'; },
+    async enable() {
+      const N = NP('LocalNotifications'); if (!N) return false;
+      try {
+        let perm = await N.checkPermissions();
+        if (perm.display !== 'granted') perm = await N.requestPermissions();
+        if (perm.display !== 'granted') { toast('Turn on notifications in Settings to get reminders'); return false; }
+        await N.cancel({ notifications: [{ id: REMIND.ID }] }).catch(() => {});
+        await N.schedule({ notifications: [{ id: REMIND.ID, title: "Today's challenge is ready",
+          body: 'Same chaos for everyone. Keep your streak going! 🤖☕', schedule: { on: { hour: 10, minute: 0 }, allowWhileIdle: true } }] });
+        LS.set('hl_remind', '1'); return true;
+      } catch (e) { return false; }
+    },
+    async disable() {
+      const N = NP('LocalNotifications'); LS.set('hl_remind', '0');
+      if (N) await N.cancel({ notifications: [{ id: REMIND.ID }] }).catch(() => {});
+    },
+  };
+  function blobToBase64(blob) {
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+  }
   function track(name, data) { try { window.va && window.va('event', { name, data }); } catch (e) {} }
 
   // ── STATIC ART (menu, buttons, game over) ─────────────────────
@@ -869,6 +940,14 @@
     } catch (e) { return () => {}; }
   })();
   function buzz(pattern) {
+    const H = NP('Haptics');
+    if (H) {
+      if (Array.isArray(pattern)) {
+        const k = pattern.join(',');
+        quiet(H.notification({ type: k === '40,30,40,30,90' || k === '20,20,20' ? 'SUCCESS' : k === '30,30,30,30,30' ? 'WARNING' : 'ERROR' }));
+      } else quiet(H.impact({ style: pattern >= 30 ? 'HEAVY' : pattern >= 15 ? 'MEDIUM' : 'LIGHT' }));
+      return;
+    }
     if (navigator.vibrate) { try { navigator.vibrate(pattern); return; } catch (e) {} }
     iosTick();
   }
@@ -1172,6 +1251,7 @@
     let label = item === 'milk' ? 'Charged!' : 'Thanks!', color = 'var(--ok)';
     if (c.kind === 'golden') {
       label = '+5!'; color = '#b7791f'; burst(c.x, cy, 'gold', 24); sfx('golden'); runStats.golden++;
+      if (mode === 'game') GC.unlock('golden');
       if (mode === 'game' && lives < 5) { lives++; renderLives(); label = '+5 & +1 ❤️'; }
     }
     else if (c.sadness >= 90) { label = 'Phew!'; color = '#264653'; runStats.phew++; setTimeout(() => sfx('phew'), 90); }
@@ -2042,7 +2122,7 @@
   function toast(msg) {
     const t = document.getElementById('toast');
     const bb = document.getElementById('bottom-bar');
-    t.style.bottom = (bb && !bb.classList.contains('hidden') ? bb.offsetHeight + 14 : 28) + 'px';   // keep it off the buttons
+    t.style.bottom = bb && !bb.classList.contains('hidden') ? (bb.offsetHeight + 14) + 'px' : '';   // keep it off the buttons
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
   }
@@ -2081,6 +2161,17 @@
     track('share', { mode: lastResult.level ? 'level' : lastResult.daily ? 'daily' : 'endless' });
     const full = url ? `${text} ${url}` : text;
     const blob = lastShareBlob;
+    const S = NP('Share');
+    if (S) {
+      try {
+        const F = NP('Filesystem');
+        if (blob && F) {
+          const w = await F.writeFile({ path: 'human-in-the-loop-score.png', data: await blobToBase64(blob), directory: 'CACHE' });
+          await S.share({ title: 'Human in the Loop', text: full, files: [w.uri] });
+        } else await S.share({ title: 'Human in the Loop', text, url: url || GAME_URL });
+      } catch (e) {}   // closing the share sheet lands here too
+      return;
+    }
     try {
       if (blob && navigator.canShare) {
         const file = new File([blob], 'human-in-the-loop-score.png', { type: 'image/png' });
@@ -2200,6 +2291,11 @@
     lastShareBlob = null;
     makeScoreImage(lastResult).then(b => { lastShareBlob = b; }).catch(() => {});
     track('level_end', { level: n, won });
+    GC.score('stars', totalStars());
+    if (won) {
+      [[1, 'level1'], [5, 'level5'], [10, 'level10'], [13, 'level13'], [20, 'level20']].forEach(([lv, a]) => { if (n >= lv) GC.unlock(a); });
+      if (stars === 3) GC.unlock('perfect');
+    }
     updateHSDisplay();
   }
   function endEndless() {
@@ -2244,6 +2340,11 @@
     const unlocked = addLifetime(runFed + newly.length * 25);
     showNews(newly, unlocked);
     track('round_end', { secs, mode: isDaily ? 'daily' : challenge ? 'challenge' : 'normal' });
+    GC.score('endless', secs);
+    if (isDaily) GC.score('daily', secs);
+    if (secs >= 120) GC.unlock('chief');
+    if (streak >= 3) GC.unlock('streak3');
+    if (isDaily && NATIVE && !LS.get('hl_remind_asked')) setTimeout(askReminder, 1400);
     document.getElementById('go-time').textContent = secs + 's';
     document.getElementById('go-new-record').style.display = isNew ? 'block' : 'none';
     document.getElementById('go-best').textContent = isDaily ? `Today's daily best: ${dailyBest()}s · All-time best: ${highScore}s` : `Best: ${highScore}s`;
@@ -2377,6 +2478,19 @@
     }).join('');
     openSheet(`<div class="sheet-title">Today's missions</div><div class="sheet-sub">Each one adds +25 toward Wardrobe unlocks. New missions every day.</div>${rows}`);
   }
+  function askReminder() {
+    if (currentScreen !== 'gameover') return;
+    LS.set('hl_remind_asked', '1');
+    openSheet(`<div class="sheet-title">Want a daily reminder?</div>` +
+      `<div class="sheet-sub">We'll nudge you once a day when the new challenge is ready, so your streak stays alive.</div>` +
+      `<div class="remind-ask"><button class="ra-yes" data-remind="yes">Yes, remind me</button><button class="ra-no" data-remind="no">No thanks</button></div>`);
+  }
+  function renderRemindBtn() {
+    const b = document.getElementById('remind-btn'), on = REMIND.on();
+    b.textContent = on ? '🔔' : '🔕';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Daily reminder on' : 'Daily reminder off');
+  }
   function renderLevels() {
     const stars = levelStars(), un = unlockedLevel();
     const maxShow = Math.max(20, un + 5);
@@ -2424,7 +2538,14 @@
       `<div class="wr-section">Robots</div><div class="wr-grid">${BABY_ITEMS.map(it => card(it, 'baby')).join('')}</div>` +
       `<div class="wr-section">Humans</div><div class="wr-grid">${ADULT_ITEMS.map(it => card(it, 'adult')).join('')}</div>`);
   }
-  sheetBody.addEventListener('click', (e) => {
+  sheetBody.addEventListener('click', async (e) => {
+    const ra = e.target.closest('[data-remind]');
+    if (ra) {
+      sfx('click'); closeSheet();
+      if (ra.dataset.remind === 'yes' && await REMIND.enable()) toast("Done! We'll remind you daily at 10:00");
+      renderRemindBtn();
+      return;
+    }
     const ta = e.target.closest('[data-tut]');
     if (ta) {
       sfx('click'); closeSheet();
@@ -2452,6 +2573,18 @@
     track('daily_open', { day: dailyNumber() });
     beginRound('daily');
   });
+  document.getElementById('gc-btn').addEventListener('click', () => { sfx('click'); GC.show(); });
+  document.getElementById('remind-btn').addEventListener('click', async () => {
+    sfx('click');
+    if (REMIND.on()) { await REMIND.disable(); toast('Daily reminder off'); }
+    else if (await REMIND.enable()) toast("Daily reminder on: every day at 10:00");
+    renderRemindBtn();
+  });
+  if (NATIVE) {
+    renderRemindBtn(); GC.init();
+    quiet(NP('StatusBar') && NP('StatusBar').hide());
+    if (REMIND.on()) REMIND.enable();   // keeps the schedule in place after updates
+  }
   document.getElementById('levels-btn').addEventListener('click', () => { sfx('click'); renderLevels(); });
   document.getElementById('endless-btn').addEventListener('click', () => beginRound('endless'));
   renderMenuMeta();

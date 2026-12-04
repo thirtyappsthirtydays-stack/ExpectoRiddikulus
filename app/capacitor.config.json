@@ -1,0 +1,19 @@
+{
+  "appId": "com.thirtyappsthirtydays.humanintheloop",
+  "appName": "Human in the Loop",
+  "webDir": "www",
+  "backgroundColor": "#f6ead6",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6ead6",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "launchAutoHide": true,
+      "backgroundColor": "#f6ead6",
+      "showSpinner": false
+    }
+  }
+}
